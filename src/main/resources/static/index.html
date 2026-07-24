@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Realtime Orders</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+
+<body>
+
+<h2>Realtime Orders</h2>
+
+<button id="connectBtn" onclick="connect()">Connect</button>
+
+<p>
+    Status:
+    <span id="status" style="color:red;">Disconnected</span>
+</p>
+
+<h3>Notifications</h3>
+
+<ul id="messages"></ul>
+
+<script>
+
+    let stompClient;
+
+    function connect() {
+
+        document.getElementById("status").innerText = "Connecting...";
+
+        const socket = new SockJS('/ws');
+
+        stompClient = Stomp.over(socket);
+
+        // Hide STOMP debug logs
+        stompClient.debug = null;
+
+        stompClient.connect({}, function () {
+
+            document.getElementById("status").innerText = "Connected";
+            document.getElementById("status").style.color = "green";
+
+            document.getElementById("connectBtn").disabled = true;
+
+            stompClient.subscribe('/topic/orders', function (message) {
+
+                const li = document.createElement("li");
+
+                li.innerText = message.body;
+
+                document.getElementById("messages").prepend(li);
+
+            });
+
+        }, function () {
+
+            document.getElementById("status").innerText = "Connection Failed";
+            document.getElementById("status").style.color = "red";
+        });
+
+    }
+
+</script>
+
+</body>
+
+</html>
